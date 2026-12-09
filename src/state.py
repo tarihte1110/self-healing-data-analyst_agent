@@ -9,6 +9,8 @@ class AgentState(TypedDict, total=False):
     csv_path: str              # any supported data file (csv/sqlite/duckdb)
     table: str | None
     load_hint: str
+    validated: bool
+    report_body: str
     report: str
     report_path: str
     output_dir: str

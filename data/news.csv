@@ -1,0 +1,31 @@
+article_id,published_at,updated_at,source,category,headline,author,region,language,word_count,views,shares,sentiment,is_breaking,correction_issued,tags
+A001,2025-01-06 08:15,2025-01-06 09:00,Reuters,Economy,"Central bank holds rates, signals ""data-dependent"" path",Ayşe Kaya,Europe,en,812,"124,500",3200,0.12,TRUE,FALSE,rates;central-bank;inflation
+A002,06/01/2025 10:40,,BBC,politics,"Coalition talks stall over budget, again",J. Smith,UK,en,1045,98000,1500,-0.45,false,no,budget;coalition
+A003,2025-01-07T14:05:00Z,2025-01-07T16:30:00Z,AA,Spor,Milli takım hazırlık maçında 3-1 kazandı,Mehmet Demir,Türkiye,tr,430,210000,8800,0.71,False,FALSE,futbol;milli-takım
+A004,7 Jan 2025,,Reuters,Technology,"Chipmaker unveils 2nm prototype, shares jump 6%",Li Wei,Asia,en,690,"187,300",5400,0.55,TRUE,FALSE,semiconductor;stocks
+A005,2025-01-08,,Bloomberg,economy ,Oil slides as inventories surprise to the upside,T. Nguyen,US,en,540,N/A,900,-0.20,,FALSE,oil;commodities
+A006,2025-01-08 22:10,2025-01-09 07:45,DW,World,"Floods displace 40,000 in southern region; aid delayed",Anna Müller,Africa,en,1320,143000,12500,-0.82,TRUE,TRUE,flood;humanitarian
+A007,09.01.2025 07:30,,Hürriyet,Gündem,"Belediye meclisinde ""bütçe"" gerginliği",,Türkiye,tr,310,76500,410,-0.30,FALSE,FALSE,belediye;bütçe
+A008,2025-01-09 12:00,,Reuters,Health,Trial: new vaccine cuts severe cases by 63%,Dr. R. Patel,Global,EN,905,256000,19800,0.64,TRUE,FALSE,vaccine;clinical-trial
+A009,2025-01-10 09:20,,BBC,Politics,"Coalition talks stall over budget, again",J. Smith,UK,en,1045,98000,1500,-0.45,false,no,budget;coalition
+A010,2025-01-10 18:45,2025-01-10 19:10,AFP,Entertainment,Festival cancels headliner after visa dispute,Claire Dubois,Europe,fr,380,54200,2100,-0.10,FALSE,FALSE,festival;music
+A011,2025-01-11,,Reuters,Business,"Retailer to cut 2,000 jobs; CEO cites ""structural shift""",M. Alvarez,US,en,760,-1,6700,-0.58,FALSE,FALSE,layoffs;retail
+A012,2025-01-11 06:00,,AA,Ekonomi,Enflasyon beklentilerin üzerinde geldi,Elif Şahin,Türkiye,tr,455,132000,3900,-0.52,TRUE,FALSE,enflasyon;TÜİK
+A013,12 Jan 2025 13:25,,Al Jazeera,World,"Ceasefire talks resume; both sides report ""progress""",S. Haddad,Middle East,en,1180,"310,000",27000,0.05,TRUE,FALSE,ceasefire;diplomacy
+A014,2025-01-12 15:50,,Bloomberg,Technology,Startup raises $120M to build open-source AI chips,K. Brown,US,en,0,88000,2300,0.77,FALSE,FALSE,ai;funding
+A015,2025-01-13,,Guardian,Science,"Deep-sea survey finds 30 new species, say researchers",H. Okafor,Global,en,1500,402000,35000,0.88,FALSE,FALSE,ocean;biodiversity
+A016,2025-01-13 20:30,2025-01-14 08:00,Hürriyet,spor,Derbi öncesi kritik sakatlık: yıldız oyuncu yok,Can Aydın,Türkiye,tr,290,520000,14000,-0.35,TRUE,FALSE,derbi;sakatlık
+A017,14/01/2025 09:05,,Reuters,Economy,Eurozone factory output falls for third month,Ayşe Kaya,Europe,en,610,61000,780,-0.63,FALSE,FALSE,eurozone;manufacturing
+A018,2025-01-14 11:11,,The Verge,Technology,Leaked docs suggest phone maker delays foldable,,US,en,520,275000,9100,-0.15,FALSE,TRUE,smartphone;leak
+A019,2025-01-15,,BBC,Health,Hospital waiting lists hit record 7.6 million,J. Smith,UK,en,980,189000,8800,-0.74,TRUE,FALSE,nhs;waiting-lists
+A020,2025-01-15 17:40,,DW,Politics,Summit ends without joint statement,Anna Müller,Europe,en,700,47000,620,,FALSE,FALSE,summit;diplomacy
+A021,2025-01-16 08:00,,AA,Gündem,Deprem sonrası 12 ilde eğitime ara verildi,Mehmet Demir,Türkiye,tr,380,890000,61000,-0.91,TRUE,FALSE,deprem;afad
+A022,2025-01-16 08:00,,AA,Gündem,Deprem sonrası 12 ilde eğitime ara verildi,Mehmet Demir,Türkiye,tr,380,890000,61000,-0.91,TRUE,FALSE,deprem;afad
+A023,2025-01-17,,Bloomberg,Markets,"Bond yields spike; traders brace for ""volatile week""",T. Nguyen,US,en,450,72000,1100,-0.40,FALSE,FALSE,bonds;markets
+A024,2025-01-17 19:25,2025-01-18 10:00,Guardian,Environment,Court orders utility to cut emissions 40% by 2030,H. Okafor,UK,en,1230,164000,15400,0.33,FALSE,TRUE,climate;court
+A025,18.01.2025,,Hürriyet,Ekonomi,"Altın rekor kırdı, ons 2.900 doları aştı",Elif Şahin,Türkiye,tr,335,"98,700",2700,0.45,FALSE,FALSE,altın;ons
+A026,2025-01-18 14:00,,Reuters,World,"Port strike enters second week, backlog grows",M. Alvarez,US,en,840,58000,1300,-0.28,FALSE,FALSE,strike;logistics
+A027,2025-01-19 09:30,,AFP,Sports,Marathon record falls in Valencia — by 14 seconds,Claire Dubois,Europe,en,410,132000,7600,0.92,FALSE,FALSE,marathon;record
+A028,2025-01-19 21:15,,Al Jazeera,Entertainment,Award-winning director dies at 81,S. Haddad,Global,en,560,640000,48000,-0.66,TRUE,FALSE,obituary;cinema
+A029,2025-13-20,,BBC,Politics,Minister resigns over expenses row,J. Smith,UK,en,620,305000,22000,-0.70,TRUE,FALSE,resignation;expenses
+A030,2025-01-20 10:10,,The Verge,Technology,Browser maker settles antitrust suit for $1.2B,K. Brown,US,en,880,1.2M,11000,0.02,FALSE,FALSE,antitrust;browser

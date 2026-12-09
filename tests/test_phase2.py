@@ -9,7 +9,7 @@ class FakeLLM:
     def __init__(self, *replies: str):
         self.replies, self.prompts = list(replies), []
 
-    def __call__(self, prompt: str) -> str:
+    def __call__(self, prompt: str, **_: object) -> str:
         self.prompts.append(prompt)
         return self.replies[min(len(self.prompts), len(self.replies)) - 1]
 
@@ -38,7 +38,7 @@ def test_first_try_success(tmp_path):
 def test_heals_after_runtime_error(tmp_path):
     csv = _csv(tmp_path)
     bad = _fence("import pandas as pd\nprint(pd.read_csv(r'%s')['nope'])" % csv)
-    good = _fence("import matplotlib.pyplot as plt\nplt.plot([1,2])\nplt.savefig('c.png')")
+    good = _fence("import matplotlib.pyplot as plt\nplt.plot([1,2])\nplt.savefig('c.png')\nprint('done')")
     llm = FakeLLM(bad, good)
     s = run_analysis(llm, "q", csv, str(tmp_path / "out"))
     assert s["success"] and s["attempts"] == 2

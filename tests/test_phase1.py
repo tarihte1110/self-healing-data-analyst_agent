@@ -76,3 +76,8 @@ def test_execute_detects_new_png_only(tmp_path):
     r = execute_code(code, tmp_path)
     assert r.success, r.stderr
     assert [Path(p).name for p in r.new_images] == ["new.png"]
+
+
+def test_execute_utf8_stdout(tmp_path):
+    r = execute_code("print('Gündem')", tmp_path)
+    assert r.stdout.strip() == "Gündem"

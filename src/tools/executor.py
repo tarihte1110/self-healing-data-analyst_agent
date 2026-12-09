@@ -77,7 +77,7 @@ def execute_code(code: str, output_dir: str | Path, timeout: float = 30.0) -> Ex
         script.write_text(code, encoding="utf-8")
         try:
             proc = subprocess.run(
-                [sys.executable, "-E", str(script)],
+                [sys.executable, "-E", "-X", "utf8", str(script)],
                 cwd=out, env=env, capture_output=True, text=True,
                 encoding="utf-8", errors="replace", timeout=timeout,
             )

@@ -65,7 +65,7 @@ def load_dataframe(path: str | Path, table: str | None = None) -> pd.DataFrame:
 
 def load_hint(path: str | Path, table: str | None = None) -> str:
     """Python snippet (as text) that loads the data into `df`; shown to the LLM."""
-    p = Path(path)
+    p = Path(path).resolve()  # generated code runs with cwd=output_dir, so path must be absolute
     kind = _kind(p)
     if kind == "csv":
         return f"import pandas as pd\ndf = pd.read_csv(r'{p}')"

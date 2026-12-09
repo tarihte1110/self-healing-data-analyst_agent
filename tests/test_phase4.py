@@ -48,19 +48,19 @@ def test_hint_runs(sources, tmp_path):
 def test_cli_end_to_end(sources, tmp_path, capsys):
     replies = iter([_fence("print('mean x = 2')"), "Mean of x is 2."])
     rc = main([str(sources[0]), "mean of x?", "--output-dir", str(tmp_path / "o")],
-              llm_factory=lambda: (lambda p: next(replies)))
+              llm_factory=lambda: (lambda p, **k: next(replies)))
     out = capsys.readouterr().out
     assert rc == 0 and "Mean of x is 2." in out and (tmp_path / "o" / "report.md").is_file()
 
 
 def test_cli_failure_exit_code(sources, tmp_path):
     rc = main([str(sources[0]), "q", "--output-dir", str(tmp_path / "o"), "--max-attempts", "1"],
-              llm_factory=lambda: (lambda p: _fence("1/0")))
+              llm_factory=lambda: (lambda p, **k: _fence("1/0")))
     assert rc == 1 and "FAILED" in (tmp_path / "o" / "report.md").read_text(encoding="utf-8")
 
 
 def test_cli_missing_key_and_file(tmp_path, capsys):
-    assert main([str(tmp_path / "x.csv"), "q"], llm_factory=lambda: (lambda p: "")) == 2
+    assert main([str(tmp_path / "x.csv"), "q"], llm_factory=lambda: (lambda p, **k: "")) == 2
     def boom(): raise RuntimeError("no key")
     csv = tmp_path / "a.csv"; DF.to_csv(csv, index=False)
     assert main([str(csv), "q"], llm_factory=boom) == 2
