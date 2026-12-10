@@ -56,7 +56,7 @@ def test_cli_end_to_end(sources, tmp_path, capsys):
 def test_cli_failure_exit_code(sources, tmp_path):
     rc = main([str(sources[0]), "q", "--output-dir", str(tmp_path / "o"), "--max-attempts", "1"],
               llm_factory=lambda: (lambda p, **k: _fence("1/0")))
-    assert rc == 1 and "FAILED" in (tmp_path / "o" / "report.md").read_text(encoding="utf-8")
+    assert rc == 1 and "Başarısız" in (tmp_path / "o" / "report.md").read_text(encoding="utf-8")
 
 
 def test_cli_missing_key_and_file(tmp_path, capsys):

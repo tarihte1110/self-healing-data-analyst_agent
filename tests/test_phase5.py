@@ -48,7 +48,7 @@ def test_dup_ignoring_id():
 
 
 def test_cheap_check():
-    assert _cheap_check("") and _cheap_check("mean nan") and not _cheap_check("mean 2.5")
+    assert _cheap_check("") and not _cheap_check("mean nan") and not _cheap_check("mean 2.5")
 
 
 def test_prompt_has_cleaning_rules_and_static_prefix():
@@ -57,7 +57,7 @@ def test_prompt_has_cleaning_rules_and_static_prefix():
 
 def test_validator_fix_then_heal(tmp_path):
     llm = Scripted(_fence("print('avg -1')"), "FIX: negative view counts kept", _fence("print('avg 5')"), "OK\nAvg is 5.")
-    s = run_analysis(llm, "q", _csv(tmp_path), str(tmp_path / "o"))
+    s = run_analysis(llm, "q", _csv(tmp_path), str(tmp_path / "o"), max_rejections=1)
     assert s["success"] and s["attempts"] == 2 and "Avg is 5." in s["report"]
     assert "negative view counts kept" in llm.calls[2][0]          # fed back to generator
     assert llm.calls[1][1].get("max_tokens") and "Known data-quality" in llm.calls[1][0]
@@ -65,12 +65,13 @@ def test_validator_fix_then_heal(tmp_path):
 
 def test_validator_never_approves_gives_unverified(tmp_path):
     llm = Scripted(_fence("print('x')"), "FIX: wrong")
-    s = run_analysis(llm, "q", _csv(tmp_path), str(tmp_path / "o"), max_attempts=2)
-    assert not s["success"] and "UNVERIFIED" in s["report"] and s["attempts"] == 2
+    s = run_analysis(llm, "q", _csv(tmp_path), str(tmp_path / "o"), max_attempts=2, max_rejections=1)
+    assert not s["success"] and "DOĞRULANAMADI" in s["report"] and s["attempts"] == 2
 
 
 def test_cheap_check_skips_llm(tmp_path):
-    llm = Scripted(_fence("print('nan')"), _fence("print('ok')"), "OK\nfine")
+    # first script prints nothing: rejected without an LLM call
+    llm = Scripted(_fence("x = 1"), _fence("print('ok')"), "OK\nfine")
     s = run_analysis(llm, "q", _csv(tmp_path), str(tmp_path / "o"))
     assert s["success"] and len(llm.calls) == 3  # gen, gen, validate (first validate skipped)
 

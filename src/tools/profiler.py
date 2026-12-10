@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,42 @@ _SENTINELS = {"n/a", "na", "null", "none", "nan", "-", "?", "unknown", ""}
 _NUM_TEXT = re.compile(r"^-?[\d.,]+\s*[kmb]?$", re.IGNORECASE)
 
 
+_DATE_RE = re.compile(
+    r"^\s*(?:\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})")
+_DMY_RE = re.compile(r"^\s*(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}")
+
+
+def _date_info(v: pd.Series) -> tuple[list[str], list[str] | None]:
+    """(issues, [min, max] ISO dates or None) for a text column; ([], None) if not date-like."""
+    if not len(v) or v.str.match(_DATE_RE).mean() < 0.5:
+        return [], None
+    issues: list[str] = []
+    shapes = v.str.replace(r"\d", "9", regex=True).str.replace(r"[A-Za-z]+", "a", regex=True).nunique()
+    if shapes > 1:
+        issues.append("mixed_date_formats")
+    tz = v.str.contains(r"(?:Z|[+-]\d{2}:?\d{2})\s*$", regex=True)
+    if tz.any() and not tz.all():
+        issues.append("mixed_timezones")
+    parts = v.str.extract(_DMY_RE).dropna().astype(int)
+    day_first = False
+    if len(parts):
+        ambiguous = int(((parts[0] <= 12) & (parts[1] <= 12)).sum())
+        day_first = bool((parts[0] > 12).any() and not (parts[1] > 12).any())
+        if ambiguous:
+            issues.append(f"ambiguous_day_month:{ambiguous}(day_first_confirmed)" if day_first
+                          else f"ambiguous_day_month:{ambiguous}(order_unknown)")
+            if not day_first:
+                return issues, None  # cannot trust any range
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        d = pd.to_datetime(v, format="mixed", dayfirst=True, errors="coerce", utc=True).dropna()
+    invalid = len(v) - len(d)
+    if invalid:
+        issues.append(f"unparseable_dates:{invalid}")
+    rng = [d.min().date().isoformat(), d.max().date().isoformat()] if len(d) else None
+    return issues, rng
+
+
 def _text_issues(s: pd.Series) -> list[str]:
     """Data-quality flags for a text column."""
     v = s.dropna().astype(str)
@@ -33,6 +70,8 @@ def _text_issues(s: pd.Series) -> list[str]:
     if sent:
         issues.append(f"sentinel_strings:{sent}")
     real = v[~norm.isin(_SENTINELS)]
+    date_issues, _ = _date_info(real)
+    issues += date_issues
     if len(real) and real.str.strip().str.match(_NUM_TEXT).mean() >= 0.5:
         issues.append("numbers_stored_as_text")
         neg = int(real.str.strip().str.startswith("-").sum())
@@ -57,6 +96,7 @@ def _quality(df: pd.DataFrame) -> dict[str, Any]:
         if dup_ids:
             q["duplicate_rows_ignoring_id_columns"] = {"count": dup_ids, "id_columns": [str(c) for c in ids]}
     issues: dict[str, list[str]] = {}
+    ranges: dict[str, list[str]] = {}
     for c in df.columns:
         s = df[c]
         if pd.api.types.is_numeric_dtype(s) and not pd.api.types.is_bool_dtype(s):
@@ -67,8 +107,14 @@ def _quality(df: pd.DataFrame) -> dict[str, Any]:
             found = _text_issues(s)
             if found:
                 issues[str(c)] = found
+            real = s.dropna().astype(str)
+            _, rng = _date_info(real[~real.str.strip().str.lower().isin(_SENTINELS)])
+            if rng:
+                ranges[str(c)] = rng
     if issues:
         q["column_issues"] = issues
+    if ranges:
+        q["date_ranges"] = ranges
     return q
 
 

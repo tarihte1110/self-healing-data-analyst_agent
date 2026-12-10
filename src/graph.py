@@ -22,12 +22,12 @@ def route_after_validate(state: AgentState) -> str:
     return "report" if state.get("validated") or _exhausted(state) else "generate"
 
 
-def build_graph(llm: LLM, validate: bool = True):
+def build_graph(llm: LLM, validate: bool = True, max_rejections: int = 0):
     g = StateGraph(AgentState)
     g.add_node("profile", profile_node)
     g.add_node("generate", make_generate_node(llm))
     g.add_node("execute", execute_node)
-    g.add_node("validate", make_validate_node(llm, validate))
+    g.add_node("validate", make_validate_node(llm, validate, max_rejections=max_rejections))
     g.add_node("report", report_node)
     g.add_edge(START, "profile")
     g.add_edge("profile", "generate")
@@ -40,8 +40,11 @@ def build_graph(llm: LLM, validate: bool = True):
 
 
 def run_analysis(llm: LLM, question: str, csv_path: str, output_dir: str,
-                 max_attempts: int = 3, table: str | None = None, validate: bool = True) -> AgentState:
-    return build_graph(llm, validate).invoke({
+                 max_attempts: int = 3, table: str | None = None, validate: bool = True,
+                 template_title: str | None = None, lang: str = "tr",
+                 max_rejections: int = 0) -> AgentState:
+    return build_graph(llm, validate, max_rejections).invoke({
         "question": question, "csv_path": csv_path, "output_dir": output_dir,
         "max_attempts": max_attempts, "table": table,
+        "template_title": template_title, "lang": lang,
     })

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -33,6 +34,20 @@ class DeepSeekLLM:
         self.timeout, self.temperature = timeout, temperature
         self.usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "cache_hit_tokens": 0}
 
+    def _send(self, req: urllib.request.Request, retries: int = 1) -> dict:
+        """POST with one retry on network errors; HTTP errors are not retried."""
+        for attempt in range(retries + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    return json.load(r)
+            except urllib.error.HTTPError as e:
+                raise RuntimeError(f"DeepSeek HTTP {e.code}: {e.read().decode(errors='replace')[:300]}") from e
+            except (urllib.error.URLError, TimeoutError) as e:
+                if attempt == retries:
+                    raise RuntimeError(f"DeepSeek unreachable: {e}") from e
+                time.sleep(2)
+        raise AssertionError("unreachable")
+
     def __call__(self, prompt: str, max_tokens: int | None = None) -> str:
         payload: dict = {"model": self.model, "temperature": self.temperature,
                          "messages": [{"role": "user", "content": prompt}]}
@@ -42,11 +57,7 @@ class DeepSeekLLM:
             payload["max_tokens"] = max_tokens
         req = urllib.request.Request(self.url, json.dumps(payload).encode(), {
             "Content-Type": "application/json", "Authorization": f"Bearer {self.key}"})
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                data = json.load(r)
-        except urllib.error.HTTPError as e:
-            raise RuntimeError(f"DeepSeek HTTP {e.code}: {e.read().decode(errors='replace')[:300]}") from e
+        data = self._send(req)
         u = data.get("usage") or {}
         self.usage["calls"] += 1
         self.usage["prompt_tokens"] += u.get("prompt_tokens", 0)
